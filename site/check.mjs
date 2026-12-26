@@ -98,6 +98,8 @@ await visit('the room on a phone', { width: 390, height: 844 }, 'index.html?at=1
 // ---- the COBOL, changed: the job, the floor plan, a material, and a mistake
 await visit('changing the COBOL changes the room', { width: 1440, height: 900 }, 'index.html?at=2', async page => {
   await loaded(page);
+  await page.click('#sound');
+  assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true');
   await page.click('#toggle');
   await page.click('.tab[data-tab="night"]');
   await page.waitForFunction(() => document.getElementById('printout').textContent.includes('NIGHT SHIFT SAVINGS AND LOAN'), null, { timeout: 60_000 });

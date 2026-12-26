@@ -15,7 +15,7 @@ export function stations(room) {
   const desk = desks[0], printer = printers[0];
   return [
     { name: 'Tape drives', at: [Math.min(...(first.length ? first : [{ x: 1 }]).map(b => b.x)) + 0.6, 1.25, aisle], yaw: -100, pitch: 3, distance: 0.6, walk: [mid(first) + 1.2, 1.25, aisle] },
-    { name: 'The processor', at: [mid(cpu), 1.25, cpuZ], yaw: cpu[0]?.facing === 2 ? 185 : -8, pitch: 4, distance: 2.3 },
+    { name: 'The processor', at: [mid(cpu), 1.25, cpuZ], yaw: cpu[0]?.facing === 2 ? 185 : -8, pitch: 7, distance: 2.3 },
     { name: 'The printer', at: printer ? [printer.x - 0.4, 1.25, printer.z + (printer.facing === 2 ? -0.5 : 0.5)] : [room.width - 3, 1.2, room.depth / 2], yaw: printer?.facing === 2 ? 160 : 20, pitch: 10, distance: 1.6 },
     { name: 'The console', at: desk ? [desk.x + 0.45, 1.0, desk.z + (desk.facing === 2 ? -0.2 : 0.2)] : [room.width / 3, 1, room.depth - 2], yaw: desk?.facing === 2 ? 168 : 12, pitch: 14, distance: 1.3 },
     { name: 'The windows', at: [room.width * 0.55, 1.5, room.depth - 1.0], yaw: 165, pitch: -2, distance: 1.6 },

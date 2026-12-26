@@ -39,8 +39,8 @@ export function lamps(room) {
     { kind: 'point', at: [cpu.x - 0.3, 1.98, cpu.z], tint: [1, 0.08, 0.04], power: 0, reach: 9 },
     // The moon, through the windows on the south wall.
     { kind: 'sun', at: [0.25, 0.55, 1], tint: [0.32, 0.42, 0.75], power: 0.05 },
-    // The sign over the door: EXIT, in green.
-    { kind: 'point', at: [room.width - 0.25, 2.45, room.depth * 0.5], tint: [0.1, 1, 0.35], power: 0.9, reach: 5 },
+    // The operator's lamp, a warm pool on the desk.
+    { kind: 'point', at: [desk.x + 0.5, 1.75, desk.z + s * 0.1], tint: [1, 0.72, 0.42], power: 1.1, reach: 4.5, flicker: 0.02 },
   ];
 }
 
