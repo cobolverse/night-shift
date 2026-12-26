@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night Shift: a 1974 machine room, in COBOL</title>
+<meta name="description" content="A machine room at three in the morning, drawn by cob3d, a 3D engine written in COBOL. COBOL lays the room out, COBOL paints every surface on your GPU, and the machines are running a COBOL batch job on your CPU. Change any of it.">
+<meta property="og:title" content="Night Shift: a 1974 machine room, in COBOL">
+<meta property="og:description" content="Tape drives, a lamp panel, a line printer and a green screen, all of it COBOL, running a nightly posting job you can edit.">
+<meta property="og:image" content="docs/poster.jpg">
+<meta name="theme-color" content="#06070a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%23101820%22/%3E%3Ccircle cx=%225%22 cy=%226%22 r=%222.4%22 fill=%22%23ffb35c%22/%3E%3Ccircle cx=%2211%22 cy=%226%22 r=%222.4%22 fill=%22%237fd1ff%22/%3E%3Crect x=%223%22 y=%2211%22 width=%2210%22 height=%222%22 fill=%22%2369f0a0%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+<main class="stage">
+  <canvas id="view" aria-label="A machine room at night: rows of tape drives with their reels turning, a processor covered in lamps, a line printer and a green console screen, drawn by COBOL"></canvas>
+  <img class="poster" src="docs/poster.jpg" alt="The machine room, as Chrome drew it on CI: tape drives, the processor's lamps and the printer's paper">
+  <header class="top">
+    <p class="kicker">03:00 · the nightly posting run</p>
+    <h1>Night Shift</h1>
+    <p class="lead">A machine room in 1974, at three in the morning, and all of it is COBOL. A COBOL program lays the room out from a floor plan. COBOL programs paint every surface, on your GPU. And the machines are running a COBOL batch job, on your CPU: the reels turn when it reads a card, the lamps show the card in core, and the printer prints what it posts. Change any of it.</p>
+    <p id="said" class="said" role="status">Loading the COBOL…</p>
+  </header>
+  <aside class="desk" id="desk" hidden>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="night">The night</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="cobol">Change the COBOL</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="dials">Dials</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="how">How</button>
+    </nav>
+    <section data-pane="night" class="pane">
+      <p id="night" class="small"></p>
+      <h2>The console</h2>
+      <pre id="console" class="green" tabindex="0"></pre>
+      <h2>The printer</h2>
+      <pre id="printout" class="paper" tabindex="0"></pre>
+      <button id="pause" type="button" aria-pressed="false">Pause the job</button>
+    </section>
+    <section data-pane="cobol" class="pane" hidden>
+      <div id="editor"></div>
+    </section>
+    <section data-pane="dials" class="pane" hidden>
+      <p class="small">These are <code>VALUE</code> clauses with an 88 range. Turning one changes the number on the GPU without compiling anything.</p>
+      <div id="dials"></div>
+    </section>
+    <section data-pane="how" class="pane" hidden>
+      <ol class="how">
+        <li><b>BUILD</b> reads <code>ROOM</code>, a copybook with the floor plan in it, one character to a square of floor, and lays out every box the machines are made of. It runs on your CPU, compiled to JavaScript by <a href="https://github.com/cobolverse/cobgl">cobgl</a>.</li>
+        <li><b>cob3d</b> turns the boxes into a scene graph, a camera and lamps, in COBOL, and draws them with its vertex program, <code>MESH</code>.</li>
+        <li><b>Ten materials</b>, each a COBOL <code>PROCEDURE DIVISION</code>, paint every pixel on your GPU: the reels and their tape, the lamps, the paper with its green bars, the screen, the floor, the city outside. Nothing is a texture.</li>
+        <li><b>ROOMLIGHT</b> is the paragraphs every material <code>PERFORM</code>s: the ceiling's forty tubes, of which <code>FUNCTION INTEGER</code> picks the four nearest, and cob3d's microfacet lighting.</li>
+        <li><b>NIGHTLY</b> is the batch job: a savings and loan's nightly posting run, money in <code>COMP-3</code> to the cent. The page hands it a card at a time; what it prints goes on the paper and what it tells the operator goes on the screen.</li>
+        <li><b>BRIGHT</b>, <b>BLUR</b> and <b>FINISH</b> are the film: the glow round every lamp, the grain, the lens.</li>
+      </ol>
+      <p class="small">Drag to look round. The buttons below walk you to each part of the room.</p>
+    </section>
+  </aside>
+  <footer class="bottom">
+    <nav class="places" id="places" aria-label="Places in the room"></nav>
+    <div class="meter" id="meter" aria-live="off"></div>
+    <div class="links">
+      <button id="toggle" type="button" aria-expanded="false" aria-controls="desk">Open the desk</button>
+      <a href="https://github.com/cobolverse/night-shift">Source</a>
+      <a href="https://github.com/cobolverse/cob3d">cob3d</a>
+    </div>
+    <p class="credit">Made of COBOL, compiled as the page loads. The letters are the IBM VGA font, public domain, as written down in font8x8; the page's fonts are IBM Plex and Unbounded, under the SIL Open Font License. All the names on the printout are made up.</p>
+  </footer>
+</main>
+<script type="module">
+  const desk = document.getElementById('desk'), toggle = document.getElementById('toggle');
+  toggle.addEventListener('click', () => { desk.hidden = !desk.hidden; toggle.setAttribute('aria-expanded', String(!desk.hidden)); toggle.textContent = desk.hidden ? 'Open the desk' : 'Close the desk'; });
+  for (const tab of desk.querySelectorAll('.tab')) tab.addEventListener('click', () => {
+    for (const t of desk.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t === tab));
+    for (const p of desk.querySelectorAll('.pane')) p.hidden = p.dataset.pane !== tab.dataset.tab;
+  });
+</script>
+<script type="module" src="app/main.js"></script>
+</body>
+</html>

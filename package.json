@@ -1,0 +1,10 @@
+{
+  "name": "night-shift",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Night Shift: a 1974 machine room at three in the morning, drawn by cob3d, laid out, painted and run by COBOL",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "repository": "github:cobolverse/night-shift"
+}
