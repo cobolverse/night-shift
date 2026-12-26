@@ -20,7 +20,8 @@ export function createMachines(room) {
   let clock = 0, read = 0, night = 0;
 
   function say(line) { consoleLines.shift(); consoleLines.push(line.slice(0, 40)); }
-  function print(line) { printed.pop(); printed.unshift(line); state.lines++; state.feed = Math.min(state.feed + 1, 3); }
+  const log = [];
+  function print(line) { printed.pop(); printed.unshift(line); state.lines++; state.feed = Math.min(state.feed + 1, 3); log.push(line); if (log.length > 300) log.shift(); }
 
   /** What came of a card: the tape moves on, the lamps show it, the disk seeks, the printer prints. */
   function card(result, cardBytes) {
@@ -85,7 +86,7 @@ export function createMachines(room) {
   }
 
   return {
-    card, step, say, get night() { return night; }, get read() { return read; }, printed, consoleLines, state,
+    card, step, say, get night() { return night; }, get read() { return read; }, printed, log, consoleLines, state,
     /** The values for the GPU, by COBOL name. */
     values() {
       return {

@@ -25,6 +25,9 @@ button { font: inherit; }
 .kicker { margin: 0 0 .4rem; font: .8rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--green); text-shadow: 0 0 12px #3cff8a66; }
 h1 { font: 700 clamp(2.4rem, 7vw, 5.2rem)/.95 var(--display); margin: 0; letter-spacing: -.03em; text-shadow: 0 0 34px #ffb35c44, 0 2px 0 #000; }
 .lead { margin: .9rem 0 0; color: var(--fg); text-shadow: 0 1px 10px #000, 0 0 2px #000; max-width: 36rem; }
+.lead, .said, .kicker { transition: opacity 1.2s, max-height 1.2s; max-height: 20rem; overflow: hidden; }
+.quiet .lead, .quiet .said:not(.bad) { opacity: 0; max-height: 0; margin: 0; }
+.top:hover .lead, .top:hover .said { opacity: 1; max-height: 20rem; }
 .said { margin: .7rem 0 0; font: .82rem var(--mono); color: var(--dim); min-height: 1.3em; text-shadow: 0 1px 6px #000; }
 .said.bad { color: #ffc4b8; background: #4a1410dd; padding: .5rem .7rem; pointer-events: auto; white-space: pre-wrap; border-radius: 6px; }
 
@@ -83,7 +86,8 @@ pre.paper { color: #26302a; padding: .6rem .7rem; border-radius: 4px; min-height
   .desk { max-height: 46svh; margin-top: 0; }
   .lead { font-size: .9rem; }
   .top { padding-bottom: .4rem; }
-  .meter { min-width: 0; width: 100%; font-size: .7rem; }
+  .meter { min-width: 0; width: 100%; font-size: .68rem; max-height: 1.6rem; overflow: hidden; padding: .25rem .5rem; }
+  .meter br { display: none; } .meter b::after { content: ' '; }
   .places button { font-size: .8rem; padding: .25rem .65rem; }
   .credit { display: none; }
   .code { height: 34svh; }

@@ -110,8 +110,8 @@
                    MOVE 4 TO LIGHT-HERE
                END-IF
            END-IF
-           COMPUTE BEAM = 0.72 + 0.28 * FUNCTION COS(ROW-AT * 6.2832
-                          * 9)
+           COMPUTE BEAM = 0.88 + 0.12 * FUNCTION COS(ROW-AT * 6.2832
+                          * 3)
            COMPUTE GLOW-R = (0.06 + LIGHT-HERE * 0.08) * PHOSPHOR
                           * BEAM
            COMPUTE GLOW-G = (0.09 + LIGHT-HERE * 0.42) * PHOSPHOR

@@ -67,22 +67,23 @@
            COMPUTE IN-Z = SPOT-Z / PANEL-SIZE - PANEL-Z
            COMPUTE EDGE = FUNCTION MIN(FUNCTION MIN(IN-X, 1 - IN-X),
                           FUNCTION MIN(IN-Z, 1 - IN-Z)) * PANEL-SIZE
-           COMPUTE LUCK = FUNCTION SIN(PANEL-X * 127.1
-                          + PANEL-Z * 311.7) * 43758.5453
-           COMPUTE LUCK = LUCK - FUNCTION INTEGER(LUCK).
+           COMPUTE LUCK = FUNCTION MOD(PANEL-X * 1103
+                          + PANEL-Z * 2269 + 37, 4093)
+           COMPUTE LUCK = FUNCTION MOD(LUCK * LUCK
+                          + PANEL-X * 17, 4093) / 4093.
 
       * Grey-green vinyl on steel, a hairline of trim between.
       * One panel in seven is perforated, a grid of holes.
        DRESS-THE-PANEL.
            MOVE 0 TO SN-X SN-Z METALNESS GLOW-R GLOW-G GLOW-B
            MOVE 1 TO SN-Y OCCLUSION
-           COMPUTE ALBEDO-R = 0.34 + 0.05 * LUCK
-           COMPUTE ALBEDO-G = 0.35 + 0.05 * LUCK
-           COMPUTE ALBEDO-B = 0.33 + 0.04 * LUCK
+           COMPUTE ALBEDO-R = 0.25 + 0.04 * LUCK
+           COMPUTE ALBEDO-G = 0.26 + 0.04 * LUCK
+           COMPUTE ALBEDO-B = 0.245 + 0.035 * LUCK
            COMPUTE SCUFF = FUNCTION SIN(SPOT-X * 7.3 + SPOT-Z * 2.1)
                  * FUNCTION SIN(SPOT-Z * 5.9 - SPOT-X * 1.7)
-           COMPUTE ROUGHNESS = 0.16 + (1 - POLISH) * 0.5
-                             + 0.12 * LUCK + 0.06 * SCUFF
+           COMPUTE ROUGHNESS = 0.1 + (1 - POLISH) * 0.5
+                             + 0.1 * LUCK + 0.05 * SCUFF
            IF LUCK < 0.14
                COMPUTE HOLE-X = IN-X * 12 - FUNCTION INTEGER(IN-X * 12)
                               - 0.5

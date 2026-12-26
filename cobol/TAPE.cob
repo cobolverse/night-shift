@@ -11,6 +11,10 @@
        COPY AIR.
        78 REEL-SIZE                VALUE 0.152.
        78 HUB-SIZE                 VALUE 0.046.
+      * A lamp inside the door, over the reels, so the operator can
+      * see how much tape is left.
+       01 INSIDE-LAMP              COMP-1 VALUE 0.5.
+          88 INSIDE-LAMP-RANGE     VALUE 0 THRU 3.
        LOCAL-STORAGE SECTION.
        COPY SHADING.
        COPY GLOWWORK.
@@ -75,6 +79,7 @@
            END-EVALUATE
            PERFORM LIGHT-THE-SURFACE
            IF IN-GLASS = 1
+               PERFORM LIGHT-THE-INSIDE
                PERFORM LOOK-THROUGH-THE-GLASS
            END-IF
            MOVE SHADE-R TO OUT-R
@@ -248,6 +253,16 @@
            IF FUNCTION ABS(U - 0.41) < 0.002 AND V < 0.48
                MOVE 0.1 TO ALBEDO-R ALBEDO-G ALBEDO-B
            END-IF.
+
+      * The lamp inside: brightest at the top of the window, warm.
+       LIGHT-THE-INSIDE.
+           COMPUTE DY = FUNCTION MAX(0, 1 - (1.7 - V) / 0.9)
+           COMPUTE SHADE-R = SHADE-R + ALBEDO-R * INSIDE-LAMP
+                           * (0.25 + DY)
+           COMPUTE SHADE-G = SHADE-G + ALBEDO-G * INSIDE-LAMP
+                           * (0.24 + DY * 0.95)
+           COMPUTE SHADE-B = SHADE-B + ALBEDO-B * INSIDE-LAMP
+                           * (0.22 + DY * 0.85).
 
       * Glass: what is behind it shows through, and the tubes in the
       * ceiling shine in it.
