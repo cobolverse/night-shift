@@ -65,7 +65,8 @@ async function start() {
   }
   if (q.get('scale')) engine.stage.scale = Number(q.get('scale'));
   if (still !== null) { for (let i = 0; i < Math.round(still / CARD_EVERY); i++) machines.card(job.next(), job.cardBytes); for (let i = 0; i < 90; i++) machines.step(1 / 30, still); }
-  if (q.get('at')) tour.go(Number(q.get('at')));
+  if (q.get('at')) tour.go(Number(q.get('at')), true);
+  window.nightShift.go = (i, jump = true) => { tour.go(i, jump); mark(); };
   feedPrintout();
   // ?manual: the page draws only when told, at the time it is told, for recording a film of it.
   if (q.has('manual')) {
@@ -77,8 +78,8 @@ async function start() {
       engine.gl.readPixels(0, 0, 1, 1, engine.gl.RGBA, engine.gl.UNSIGNED_BYTE, new Uint8Array(4));
       return clock;
     };
-    window.nightShift.go = i => tour.go(i);
   } else requestAnimationFrame(frame);
+  if (still === null && !q.has('manual')) setTimeout(() => document.body.classList.add('quiet'), innerWidth < 860 ? 7000 : 14000);
 
   // ---- looking round, and the places to stand
   const drag = new Map();
@@ -101,7 +102,9 @@ async function start() {
 
   // ---- the printout, as text, for anyone who would rather read it here
   function feedPrintout() {
-    $('printout').textContent = machines.printed.slice().reverse().filter(l => l.trim()).map(l => l.trimEnd()).join('\n');
+    const p = $('printout'), atEnd = p.scrollTop + p.clientHeight >= p.scrollHeight - 4;
+    p.textContent = machines.log.map(l => l.trimEnd()).join('\n');
+    if (atEnd) p.scrollTop = p.scrollHeight;
     $('console').textContent = machines.consoleLines.filter(l => l.trim()).join('\n');
     $('night').textContent = `Night ${job.night}, card ${job.total - job.left} of ${job.total}`;
   }

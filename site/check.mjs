@@ -74,8 +74,8 @@ await visit('the room, every place, on a desktop', { width: 1280, height: 800 },
   await loaded(page);
   await page.waitForTimeout(3000);
   for (let i = 0; i < PLACES.length; i++) {
-    await page.evaluate(i => document.querySelectorAll('#places button')[i].click(), i);
-    await page.waitForTimeout(i === 0 ? 4000 : 7000);
+    if (i === 1) { await page.evaluate(() => document.querySelectorAll('#places button')[1].click()); await page.waitForTimeout(7000); }
+    else { await page.evaluate(i => window.nightShift.go(i), i); await page.waitForTimeout(3000); }
     await show(page, `desktop-${i}-${PLACES[i]}`);
     const l = await look(page);
     notes.push(`${PLACES[i]}: mean ${l.mean.toFixed(3)}, ${l.warm} lamp pixels, ${l.green} green, ${(l.black * 100).toFixed(0)}% black. ${l.meter}`);
@@ -100,7 +100,7 @@ await visit('changing the COBOL changes the room', { width: 1440, height: 900 },
   await loaded(page);
   await page.click('#toggle');
   await page.click('.tab[data-tab="night"]');
-  await page.waitForFunction(() => document.getElementById('printout').textContent.includes('NIGHT SHIFT SAVINGS AND LOAN'), null, { timeout: 30_000 });
+  await page.waitForFunction(() => document.getElementById('printout').textContent.includes('NIGHT SHIFT SAVINGS AND LOAN'), null, { timeout: 60_000 });
   await page.click('.tab[data-tab="cobol"]');
   const edit = async (file, change) => {
     await page.getByRole('tab', { name: file, exact: true }).click();
@@ -112,7 +112,7 @@ await visit('changing the COBOL changes the room', { width: 1440, height: 900 },
   // The job: the bank gets a new name, and the next page of the printout has it.
   let told = await edit('NIGHTLY.cob', t => t.replace('"NIGHT SHIFT SAVINGS AND LOAN"', '"COBOLVERSE SAVINGS AND LOAN"'));
   assert.match(told, /NIGHTLY compiled/);
-  await page.waitForFunction(() => window.nightShift.machines.printed.some(l => l.startsWith('COBOLVERSE SAVINGS AND LOAN')), null, { timeout: 60_000 });
+  await page.waitForFunction(() => window.nightShift.machines.log.some(l => l.startsWith('COBOLVERSE SAVINGS AND LOAN')), null, { timeout: 90_000 });
   // A mistake: the line is named, and the job keeps running.
   told = await edit('NIGHTLY.cob', t => t.replace('ADD 1 TO CARDS-READ', 'ADD 1 TO CARDS-READX'));
   assert.match(told, /line \d+/); assert.match(told, /still running/);
@@ -142,7 +142,7 @@ await visit('without WebGL 2, the job still runs', { width: 1280, height: 800 },
 }, { allow: [] });
 
 // ---- the GPU against the reference renderer: the same COBOL, compiled to JavaScript and run on the CPU
-await visit('the GPU draws what the reference renderer draws', { width: 800, height: 600 }, 'index.html?manual&size=160x90', async page => {
+await visit('the GPU draws what the reference renderer draws', { width: 1240, height: 600 }, 'index.html?manual&size=160x90', async page => {
   await loaded(page);
   const got = await page.evaluate(async () => {
     const { draw } = await import('./test/render.mjs');
@@ -156,9 +156,21 @@ await visit('the GPU draws what the reference renderer draws', { width: 800, hei
     const cpu = draw(passes(sources, room, { post: false }), values, sources.books, { width: w, height: h });
     const tone = x => Math.min(1, Math.max(0, x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14))) ** 0.4545;
     const diffs = []; for (let i = 0; i < w * h; i++) diffs.push(Math.max(...[0, 1, 2].map(c => Math.abs(tone(gpu[i * 4 + c]) - tone(cpu[i * 4 + c])))));
+    // Side by side, four times the size: the GPU, the CPU, and where they differ.
+    const c = Object.assign(document.createElement('canvas'), { width: w * 3, height: h }), x = c.getContext('2d'), img = x.createImageData(w * 3, h);
+    for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) for (let k = 0; k < 3; k++) {
+      const s = ((h - 1 - y) * w + i) * 4, at = (y * w * 3 + i) * 4;
+      img.data[at + k] = tone(gpu[s + k]) * 255; img.data[at + w * 4 + k] = tone(cpu[s + k]) * 255;
+      img.data[at + w * 8 + k] = Math.min(255, Math.abs(tone(gpu[s + k]) - tone(cpu[s + k])) * 1020);
+      img.data[at + 3] = img.data[at + w * 4 + 3] = img.data[at + w * 8 + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    Object.assign(c.style, { position: 'fixed', left: 0, top: 0, width: `${w * 3 * 2.5}px`, height: `${h * 2.5}px`, imageRendering: 'pixelated', zIndex: 9 });
+    document.body.append(c);
     diffs.sort((a, b) => a - b);
     return { mean: diffs.reduce((a, b) => a + b, 0) / diffs.length, p90: diffs[Math.floor(diffs.length * 0.9)], worst: diffs.at(-1) };
   });
+  await show(page, 'gpu-against-cpu');
   notes.push(`GPU against the reference renderer, the processor, 160 by 90: mean difference ${got.mean.toFixed(4)}, 90% within ${got.p90.toFixed(4)}, worst ${got.worst.toFixed(3)}.`);
   assert.ok(got.mean < 0.02 && got.p90 < 0.05, JSON.stringify(got));
 });

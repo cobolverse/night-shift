@@ -163,10 +163,10 @@
            ELSE
                IF FUNCTION ABS(DX) < 0.006 AND COL-NO >= 0
                   AND COL-NO < 16
-                   COMPUTE SWITCH-UP = FUNCTION SIN(COL-NO * 7.1
-                       + FRAME-NO * 3.3) * 43758.5
-                   COMPUTE SWITCH-UP = SWITCH-UP
-                       - FUNCTION INTEGER(SWITCH-UP)
+                   COMPUTE SWITCH-UP = FUNCTION MOD(COL-NO * 1103
+                                  + FRAME-NO * 2269 + 37, 4093)
+                   COMPUTE SWITCH-UP = FUNCTION MOD(SWITCH-UP
+                       * SWITCH-UP + COL-NO * 17, 4093) / 4093
                    IF (SWITCH-UP > 0.5 AND V > 0.955)
                       OR (SWITCH-UP <= 0.5 AND V < 0.965)
                        MOVE 0.75 TO ALBEDO-R ALBEDO-G

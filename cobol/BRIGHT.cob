@@ -6,9 +6,9 @@
       * Sixteen pixels of the room go into each of these.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 THRESHOLD                COMP-1 VALUE 0.9.
+       01 THRESHOLD                COMP-1 VALUE 1.4.
           88 THRESHOLD-RANGE       VALUE 0 THRU 4.
-       01 KNEE                     COMP-1 VALUE 0.5.
+       01 KNEE                     COMP-1 VALUE 0.7.
        78 SHRUNK-BY                VALUE 4.
        LOCAL-STORAGE SECTION.
        01 COL-NO                   PIC S9(9) COMP-5.

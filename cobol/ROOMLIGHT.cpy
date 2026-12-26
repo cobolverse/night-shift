@@ -53,7 +53,8 @@
            PERFORM DEVELOP-THE-FILM.
 
       * Where fixture TUBE-I, TUBE-J hangs, and whether it is on. A
-      * fixture's luck is a hash of where it is; a few of the ones
+      * fixture's luck is FUNCTION MOD of where it is, worked in whole
+      * numbers, so a GPU and a CPU agree; a few of the ones
       * that are on are old, and flicker.
        FIND-THE-TUBE.
            COMPUTE TUBE-X = (TUBE-I + 0.5) * TUBE-PITCH-X
@@ -62,10 +63,10 @@
            MOVE 0 TO TUBE-ON
            IF TUBE-X > 0.6 AND TUBE-X < HALL-W - 0.6
               AND TUBE-Z > 0 AND TUBE-Z < HALL-D
-               COMPUTE TUBE-LUCK = FUNCTION SIN(TUBE-I * 12.9898
-                                   + TUBE-J * 78.233) * 43758.5453
-               COMPUTE TUBE-LUCK = TUBE-LUCK
-                                 - FUNCTION INTEGER(TUBE-LUCK)
+               COMPUTE TUBE-LUCK = FUNCTION MOD(TUBE-I * 1103
+                              + TUBE-J * 2269 + 37, 4093)
+               COMPUTE TUBE-LUCK = FUNCTION MOD(TUBE-LUCK * TUBE-LUCK
+                              + TUBE-I * 17, 4093) / 4093
                IF TUBE-LUCK < TUBES-LIT
                    MOVE 1 TO TUBE-ON
                    IF TUBE-LUCK > TUBES-LIT - 0.06

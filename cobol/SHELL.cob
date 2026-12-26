@@ -103,9 +103,12 @@
            MOVE 0.46 TO ALBEDO-R ALBEDO-G
            MOVE 0.44 TO ALBEDO-B
            MOVE 0.95 TO ROUGHNESS
-           COMPUTE LUCK = FUNCTION SIN(U * 391.3 + V * 157.9)
-                        * 43758.5
-           COMPUTE LUCK = LUCK - FUNCTION INTEGER(LUCK)
+           COMPUTE CELL-U = FUNCTION INTEGER(U * 160)
+           COMPUTE CELL-V = FUNCTION INTEGER(V * 160)
+           COMPUTE LUCK = FUNCTION MOD(CELL-U * 1103
+                          + CELL-V * 2269 + 37, 4093)
+           COMPUTE LUCK = FUNCTION MOD(LUCK * LUCK
+                          + CELL-U * 17, 4093) / 4093
            IF LUCK < 0.25
                MOVE 0.25 TO ALBEDO-R ALBEDO-G ALBEDO-B
            END-IF
@@ -125,7 +128,7 @@
                    MOVE 0.55 TO ALBEDO-R ALBEDO-G ALBEDO-B
                    MOVE 0.3 TO ROUGHNESS
       *            A prismatic diffuser, brighter over each tube.
-                   COMPUTE TUBE-GLOW = TUBE-ON * (6 + 2.5
+                   COMPUTE TUBE-GLOW = TUBE-ON * (2.6 + 1.1
                        * FUNCTION COS(DY / 0.16 * 3.1416 * 2) ** 2)
                        * (0.92 + 0.08 * FUNCTION SIN(U * 900)
                        * FUNCTION SIN(V * 900))
@@ -244,16 +247,19 @@
            COMPUTE BEARING = LOOK-X / LENGTH-OF * 1.2
            COMPUTE RISE = LOOK-Y / LENGTH-OF + 0.08
            COMPUTE TOWER-NO = FUNCTION INTEGER(BEARING * 14 + 40)
-           COMPUTE LUCK = FUNCTION SIN(TOWER-NO * 17.31) * 43758.5
-           COMPUTE LUCK = LUCK - FUNCTION INTEGER(LUCK)
+           COMPUTE LUCK = FUNCTION MOD(TOWER-NO * 1103
+                          + 7 * 2269 + 37, 4093)
+           COMPUTE LUCK = FUNCTION MOD(LUCK * LUCK
+                          + TOWER-NO * 17, 4093) / 4093
            COMPUTE TOWER = 0.02 + 0.2 * LUCK * LUCK
            IF RISE < TOWER
       *        A tower: dark, its windows in a grid, some of them lit.
                COMPUTE CELL-U = FUNCTION INTEGER(BEARING * 70)
                COMPUTE CELL-V = FUNCTION INTEGER(RISE * 90)
-               COMPUTE LUCK = FUNCTION SIN(CELL-U * 12.99
-                            + CELL-V * 78.23) * 43758.5
-               COMPUTE LUCK = LUCK - FUNCTION INTEGER(LUCK)
+               COMPUTE LUCK = FUNCTION MOD(CELL-U * 1103
+                              + CELL-V * 2269 + 37, 4093)
+               COMPUTE LUCK = FUNCTION MOD(LUCK * LUCK
+                              + CELL-U * 17, 4093) / 4093
                COMPUTE IN-R = 0.006 + 0.004 * TOWER
                COMPUTE IN-G = 0.007 + 0.004 * TOWER
                COMPUTE IN-B = 0.012 + 0.006 * TOWER
@@ -263,10 +269,12 @@
                    COMPUTE IN-G = 0.5 + LUCK * 3
                    COMPUTE IN-B = 0.22 + LUCK * 4
                END-IF
-               IF TOWER > 0.17 AND RISE > TOWER - 0.006
+               IF TOWER > 0.17 AND RISE > TOWER - 0.003
+                  AND FUNCTION MOD(BEARING * 14 + 40, 1) > 0.45
+                  AND FUNCTION MOD(BEARING * 14 + 40, 1) < 0.55
                   AND FUNCTION MOD(CLOCK, 1.7) < 0.4
-                   MOVE 6 TO IN-R
-                   MOVE 0.2 TO IN-G IN-B
+                   MOVE 1.6 TO IN-R
+                   MOVE 0.06 TO IN-G IN-B
                END-IF
            ELSE
       *        The sky: dark blue overhead, and over the city the
@@ -317,10 +325,11 @@
            IF V > 0.12 AND V < 2.28 AND U > 0.6 AND U < HALL-D - 0.6
                COMPUTE SHELF = FUNCTION MOD(V - 0.12, 0.36)
                COMPUTE SLOT-NO = FUNCTION INTEGER((U - 0.6) / 0.032)
-               COMPUTE LUCK = FUNCTION SIN(SLOT-NO * 4.71
-                   + FUNCTION INTEGER((V - 0.12) / 0.36) * 91.3)
-                   * 43758.5
-               COMPUTE LUCK = LUCK - FUNCTION INTEGER(LUCK)
+               COMPUTE CELL-V = FUNCTION INTEGER((V - 0.12) / 0.36)
+               COMPUTE LUCK = FUNCTION MOD(SLOT-NO * 1103
+                              + CELL-V * 2269 + 37, 4093)
+               COMPUTE LUCK = FUNCTION MOD(LUCK * LUCK
+                              + SLOT-NO * 17, 4093) / 4093
                IF SHELF < 0.025
                    MOVE 0.45 TO ALBEDO-R ALBEDO-G ALBEDO-B
                    MOVE 0.7 TO METALNESS

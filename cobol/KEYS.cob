@@ -18,6 +18,8 @@
        01 IN-V                     COMP-1.
        01 EDGE                     COMP-1.
        01 LUCK                     COMP-1.
+       01 KEY-I                    COMP-1.
+       01 KEY-J                    COMP-1.
        01 LENGTH-OF                COMP-1.
        LINKAGE SECTION.
        COPY HALL.
@@ -51,10 +53,12 @@
                COMPUTE EDGE = FUNCTION MIN(FUNCTION MIN(IN-U, 1 - IN-U),
                               FUNCTION MIN(IN-V, 1 - IN-V))
                IF EDGE > 0.08
-                   COMPUTE LUCK = FUNCTION SIN(FUNCTION INTEGER(KEY-COL)
-                       * 12.9 + FUNCTION INTEGER(KEY-ROW) * 78.2)
-                       * 43758.5
-                   COMPUTE LUCK = LUCK - FUNCTION INTEGER(LUCK)
+                   COMPUTE KEY-I = FUNCTION INTEGER(KEY-COL)
+                   COMPUTE KEY-J = FUNCTION INTEGER(KEY-ROW)
+                   COMPUTE LUCK = FUNCTION MOD(KEY-I * 1103
+                                  + KEY-J * 2269 + 37, 4093)
+                   COMPUTE LUCK = FUNCTION MOD(LUCK * LUCK
+                                  + KEY-I * 17, 4093) / 4093
                    MOVE 0.55 TO ALBEDO-R
                    MOVE 0.52 TO ALBEDO-G
                    MOVE 0.45 TO ALBEDO-B

@@ -6,7 +6,7 @@
       * at its edges and darkens its corners, and the film has grain.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 GLOW-STRENGTH            COMP-1 VALUE 0.85.
+       01 GLOW-STRENGTH            COMP-1 VALUE 0.32.
           88 GLOW-STRENGTH-RANGE   VALUE 0 THRU 3.
        01 VIGNETTE                 COMP-1 VALUE 0.42.
           88 VIGNETTE-RANGE        VALUE 0 THRU 1.
