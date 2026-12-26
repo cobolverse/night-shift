@@ -121,7 +121,7 @@ async function start() {
       ['BUILD.cob', 'programs', 'BUILD', 'Lays the room out from the plan, a box at a time.'],
       ['PANEL.cob', 'programs', 'PANEL', 'The processor\'s lamps.'], ['TAPE.cob', 'programs', 'TAPE', 'The tape drives\' reels.'],
       ['PAPER.cob', 'programs', 'PAPER', 'The printer\'s paper.'], ['SCREEN.cob', 'programs', 'SCREEN', 'The console\'s green screen.'],
-      ['SHELL.cob', 'programs', 'SHELL', 'The walls, the ceiling, the city outside.'], ['FLOOR.cob', 'programs', 'FLOOR', 'The raised floor.'],
+      ['SHELL.cob', 'programs', 'SHELL', 'The walls, the ceiling, the city outside.'], ['FLOOR.cob', 'programs', 'FLOOR', 'The raised floor.'], ['DUST.cob', 'programs', 'DUST', 'The dust in the light: three thousand motes, each worked out from its number.'],
       ['STEEL.cob', 'programs', 'STEEL', 'Painted steel.'], ['AIR.cpy', 'books', 'AIR', 'The light: how many ceiling tubes are on, the exposure.'],
       ['ROOMLIGHT.cpy', 'books', 'ROOMLIGHT', 'The lighting paragraphs every material PERFORMs.'], ['FINISH.cob', 'programs', 'FINISH', 'The film: glow, grain, the lens.']],
     run(file, kind, name, text) {

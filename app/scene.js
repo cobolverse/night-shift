@@ -8,7 +8,7 @@ import { layOut, mesh, footprint, PARTS } from './room.js';
 // cob3d's own COBOL that Night Shift uses, and Night Shift's.
 export const ENGINE = { programs: ['SCENE', 'MESH'], books: ['SCENE', 'GPU', 'LIGHTS', 'SURFACE', 'SHADING'] };
 export const OWN = {
-  programs: ['BUILD', 'NIGHTLY', 'FLOOR', 'STEEL', 'TAPE', 'PANEL', 'PLATTER', 'FASCIA', 'PAPER', 'SCREEN', 'KEYS', 'SHELL', 'BRIGHT', 'BLUR', 'FINISH'],
+  programs: ['BUILD', 'NIGHTLY', 'FLOOR', 'STEEL', 'TAPE', 'PANEL', 'PLATTER', 'FASCIA', 'PAPER', 'SCREEN', 'KEYS', 'SHELL', 'DUST', 'MOTE', 'BRIGHT', 'BLUR', 'FINISH'],
   books: ['ROOM', 'AIR', 'HALL', 'GLOWWORK', 'ROOMLIGHT', 'MACHINES'],
 };
 // Which program paints which part. Two parts may share one.
@@ -66,6 +66,7 @@ export function passes(sources, room, { post = true } = {}) {
   }));
   if (!post) return list;
   return [...list,
+    { name: 'DUST', vertex: sources.programs.DUST, vertexFile: 'DUST.cob', pixel: sources.programs.MOTE, file: 'MOTE.cob', to: 'ROOM', mode: 'points', count: 3000, blend: 'add', depth: 'test' },
     { name: 'BRIGHT', pixel: sources.programs.BRIGHT, file: 'BRIGHT.cob', to: 'GLOW-A', scale: 0.25 },
     { name: 'ACROSS', pixel: sources.programs.BLUR, file: 'BLUR.cob', to: 'GLOW-B', scale: 0.25, books: { WAY: wayBook('GLOW-A', 1, 0) } },
     { name: 'DOWN', pixel: sources.programs.BLUR, file: 'BLUR.cob', to: 'GLOW-C', scale: 0.25, books: { WAY: wayBook('GLOW-B', 0, 1) } },

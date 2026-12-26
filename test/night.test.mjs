@@ -70,9 +70,9 @@ test('NIGHTLY posts to the cent, prints, and tells the console', () => {
 test('every material compiles for the GPU and the CPU', () => {
   const room = layOut(sources), m = mesh(room);
   const books = { ...sources.books, MESH: meshBook(m.vertexCount, m.triangleCount), RANGE: rangeBook(0), WAY: wayBook('GLOW-A', 1, 0) };
-  const vertex = compile(sources.programs.MESH, { books, memory: true, dials: true });
   for (const p of passes(sources, { ...room, model: m })) {
-    const made = compile(p.pixel, { books: { ...books, ...p.books }, file: p.file, memory: true, dials: true, ...(p.vertex ? { from: vertex } : {}) });
+    const vertex = p.vertex && compile(p.vertex, { books: { ...books, ...p.books }, file: p.vertexFile, memory: true, dials: true });
+    const made = compile(p.pixel, { books: { ...books, ...p.books }, file: p.file, memory: true, dials: true, ...(vertex ? { from: vertex } : {}) });
     assert.match(made.code, /void main/, p.name);
     compile(p.pixel, { books: { ...books, ...p.books }, file: p.file, target: 'js' });
   }
