@@ -45,12 +45,19 @@
 
       * Colours in a texture are gamma-encoded, so they are decoded
       * before any light is added up.
+      * A texture the model doesn't have is white, so it isn't read.
        READ-THE-MATERIAL.
-           PERFORM SAMPLE-BASE
+           MOVE 1 TO TEXEL-R TEXEL-G TEXEL-B TEXEL-A
+           IF HAS-BASE = 1
+               PERFORM SAMPLE-BASE
+           END-IF
            COMPUTE ALBEDO-R = TEXEL-R ** 2.2 * BASE-FACTOR-R
            COMPUTE ALBEDO-G = TEXEL-G ** 2.2 * BASE-FACTOR-G
            COMPUTE ALBEDO-B = TEXEL-B ** 2.2 * BASE-FACTOR-B
-           PERFORM SAMPLE-ORM
+           MOVE 1 TO TEXEL-R TEXEL-G TEXEL-B TEXEL-A
+           IF HAS-ORM = 1
+               PERFORM SAMPLE-ORM
+           END-IF
            COMPUTE ROUGHNESS = TEXEL-G * ROUGH-FACTOR
            COMPUTE METALNESS = TEXEL-B * METAL-FACTOR
            MOVE 1 TO OCCLUSION
@@ -58,7 +65,10 @@
                COMPUTE OCCLUSION = 1 + (TEXEL-R - 1)
                                  * OCCLUSION-STRENGTH
            END-IF
-           PERFORM SAMPLE-LAMP
+           MOVE 1 TO TEXEL-R TEXEL-G TEXEL-B TEXEL-A
+           IF HAS-LAMP = 1
+               PERFORM SAMPLE-LAMP
+           END-IF
            COMPUTE GLOW-R = TEXEL-R ** 2.2 * GLOW-FACTOR-R
                           * GLOW-STRENGTH
            COMPUTE GLOW-G = TEXEL-G ** 2.2 * GLOW-FACTOR-G

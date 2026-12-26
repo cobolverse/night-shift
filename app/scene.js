@@ -60,9 +60,12 @@ export function setUp(engine, sources) {
  *  draws the room straight to the screen, for the reference renderer. */
 export function passes(sources, room, { post = true } = {}) {
   const m = room.model, MESH = meshBook(m.vertexCount, m.triangleCount);
+  // On the GPU, each part draws its own run of the list of corners (cob3d's FROM-LIST); the reference renderer
+  // draws three CALLs a triangle, which looks the same triangles up.
   const list = m.parts.map(p => ({
     name: p.name, vertex: sources.programs.MESH, vertexFile: 'MESH.cob', pixel: sources.programs[PAINTS[p.name]], file: `${PAINTS[p.name]}.cob`,
-    books: { MESH, RANGE: rangeBook(p.firstTriangle) }, count: p.triangleCount * 3, depth: true, cull: 'back', ...(post ? { to: 'ROOM' } : {}),
+    books: { MESH, RANGE: rangeBook(p.firstTriangle, post) }, count: p.triangleCount * 3, depth: true, cull: 'back',
+    ...(post ? { to: 'ROOM', indices: m.triangles, first: p.firstTriangle * 3 } : {}),
   }));
   if (!post) return list;
   return [...list,

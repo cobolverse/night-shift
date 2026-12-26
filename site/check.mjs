@@ -59,7 +59,7 @@ const loaded = page => page.waitForFunction(() => window.nightShift || window.ni
 
 /** How the picture looks: its mean, and how many pixels are lamps (bright and warm) and screen (green). */
 const look = page => page.evaluate(() => {
-  const px = window.nightShift.engine.stage.read(), n = px.length / 4;
+  const px = window.nightShift.snapshot(), n = px.length / 4;
   let sum = 0, warm = 0, green = 0, black = 0;
   for (let i = 0; i < n; i++) {
     const [r, g, b] = [px[i * 4], px[i * 4 + 1], px[i * 4 + 2]], l = (r + g + b) / 3; sum += l;
@@ -193,14 +193,15 @@ await visit('frame time', { width: 1280, height: 720 }, 'index.html?manual&size=
 });
 
 // ---- FILM=1: a short film, frame by frame, at a fixed clock
-if (process.env.FILM) await visit('a film', { width: 960, height: 540 }, `index.html?manual&size=${process.env.FILM_SIZE || '960x540'}`, async page => {
+if (process.env.FILM) await visit('a film', { width: 1280, height: 720 }, `index.html?manual&size=${process.env.FILM_SIZE || '1280x720'}`, async page => {
   await loaded(page);
   await page.addStyleTag({ content: '.top,.bottom,.desk{display:none!important}' });
-  const frames = Number(process.env.FILM_FRAMES || 150), canvas = page.locator('#view');
+  const frames = Number(process.env.FILM_FRAMES || 240), canvas = page.locator('#view');
   await page.evaluate(() => { window.nightShift.go(0); for (let t = 0; t < 2; t += 1 / 30) window.nightShift.drawAt(t); });
   for (let f = 0; f < frames; f++) {
-    await page.evaluate(t => { if (Math.abs(t - 6) < 1e-6) window.nightShift.go(1); window.nightShift.drawAt(t); }, 2 + f / 30);
+    await page.evaluate(t => { if (Math.abs(t - 4.5) < 1e-6) window.nightShift.go(1, false); window.nightShift.drawAt(t); }, 2 + f / 30);
     await canvas.screenshot({ path: join(SHOTS, 'film', `${String(f).padStart(4, '0')}.png`) });
+    if (f % 50 === 25 && process.env.LOG_SHOTS) { const jpeg = await canvas.screenshot({ type: 'jpeg', quality: 70 }); console.log(`SHOT film-${f} ${jpeg.toString('base64')}`); }
   }
   notes.push(`Film: ${frames} frames.`);
 });

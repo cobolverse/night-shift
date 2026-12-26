@@ -22,6 +22,16 @@
           05 SHADE-B               COMP-1.
       * Working space for the paragraphs.
        01 LIGHT-NO                 PIC S9(9) COMP-5.
+       01 THIS-LIGHT.
+          05 LT-X                  COMP-1.
+          05 LT-Y                  COMP-1.
+          05 LT-Z                  COMP-1.
+          05 LT-KIND               COMP-1.
+       01 THIS-COLOR.
+          05 LC-R                  COMP-1.
+          05 LC-G                  COMP-1.
+          05 LC-B                  COMP-1.
+          05 LC-REACH              COMP-1.
        01 TO-EYE.
           05 TE-X                  COMP-1.
           05 TE-Y                  COMP-1.

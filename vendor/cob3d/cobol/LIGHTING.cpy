@@ -37,15 +37,17 @@
       * One light: how much reaches the spot, then how much of that
       * the surface sends to the eye.
        SHINE-ONE-LIGHT.
-           IF PLACE-KIND(LIGHT-NO) = 1
-               MOVE PLACE-X(LIGHT-NO) TO TL-X
-               MOVE PLACE-Y(LIGHT-NO) TO TL-Y
-               MOVE PLACE-Z(LIGHT-NO) TO TL-Z
+           MOVE LIGHT-PLACE(LIGHT-NO) TO THIS-LIGHT
+           MOVE LIGHT-COLOR(LIGHT-NO) TO THIS-COLOR
+           IF LT-KIND = 1
+               MOVE LT-X TO TL-X
+               MOVE LT-Y TO TL-Y
+               MOVE LT-Z TO TL-Z
                MOVE 1 TO FALLOFF
            ELSE
-               COMPUTE TL-X = PLACE-X(LIGHT-NO) - SPOT-X
-               COMPUTE TL-Y = PLACE-Y(LIGHT-NO) - SPOT-Y
-               COMPUTE TL-Z = PLACE-Z(LIGHT-NO) - SPOT-Z
+               COMPUTE TL-X = LT-X - SPOT-X
+               COMPUTE TL-Y = LT-Y - SPOT-Y
+               COMPUTE TL-Z = LT-Z - SPOT-Z
                COMPUTE DISTANCE-TO = FUNCTION SQRT(TL-X * TL-X
                                  + TL-Y * TL-Y + TL-Z * TL-Z) + 0.0001
                COMPUTE TL-X = TL-X / DISTANCE-TO
@@ -53,7 +55,7 @@
                COMPUTE TL-Z = TL-Z / DISTANCE-TO
       *        The square of the distance, faded out at its reach.
                COMPUTE EDGE-FADE = 1 - (DISTANCE-TO
-                                        / COLOR-REACH(LIGHT-NO)) ** 4
+                                        / LC-REACH) ** 4
                COMPUTE EDGE-FADE = FUNCTION MAX(EDGE-FADE, 0) ** 2
                COMPUTE FALLOFF = EDGE-FADE / (DISTANCE-TO ** 2 + 1)
            END-IF
@@ -83,13 +85,13 @@
                COMPUTE FR-R = F0-R + (1 - F0-R) * MIX-T
                COMPUTE FR-G = F0-G + (1 - F0-G) * MIX-T
                COMPUTE FR-B = F0-B + (1 - F0-B) * MIX-T
-               COMPUTE SUM-R = SUM-R + COLOR-R(LIGHT-NO) * FALLOFF
+               COMPUTE SUM-R = SUM-R + LC-R * FALLOFF
                      * N-DOT-L * (FR-R * SPECULAR + (1 - FR-R)
                      * (1 - METALNESS) * ALBEDO-R / FUNCTION PI)
-               COMPUTE SUM-G = SUM-G + COLOR-G(LIGHT-NO) * FALLOFF
+               COMPUTE SUM-G = SUM-G + LC-G * FALLOFF
                      * N-DOT-L * (FR-G * SPECULAR + (1 - FR-G)
                      * (1 - METALNESS) * ALBEDO-G / FUNCTION PI)
-               COMPUTE SUM-B = SUM-B + COLOR-B(LIGHT-NO) * FALLOFF
+               COMPUTE SUM-B = SUM-B + LC-B * FALLOFF
                      * N-DOT-L * (FR-B * SPECULAR + (1 - FR-B)
                      * (1 - METALNESS) * ALBEDO-B / FUNCTION PI)
            END-IF.

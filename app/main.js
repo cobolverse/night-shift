@@ -71,6 +71,13 @@ async function start() {
   if (still !== null) { for (let i = 0; i < Math.round(still / CARD_EVERY); i++) machines.card(job.next(), job.cardBytes); for (let i = 0; i < 90; i++) machines.step(1 / 30, still); }
   if (q.get('at')) tour.go(Number(q.get('at')), true);
   window.nightShift.go = (i, jump = true) => { tour.go(i, jump); mark(); };
+  // A frame drawn now and read back at once: cob3d draws straight on the canvas, so a picture can only be read
+  // in the same task as the frame that drew it.
+  window.nightShift.snapshot = (name = 'SCREEN') => {
+    const t = last ?? 0;
+    engine.stage.frame({ ...engine.values(t), ...roomValues(room), ...machines.values(), CLOCK: t });
+    return engine.stage.read(name);
+  };
   feedPrintout();
   // ?manual: the page draws only when told, at the time it is told, for recording a film of it.
   if (q.has('manual')) {

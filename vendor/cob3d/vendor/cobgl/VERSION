@@ -1,1 +1,1 @@
-cobgl, from cobolverse/cobgl main at aef433c (after PR 12: depth, culling, hold; and PR 14: one read for a whole texel): src/. Update with: cp ../cobgl/src/*.js vendor/cobgl/src/
+cobgl, from cobolverse/cobgl main at c3819c5 (after PR 15: byte textures, index lists, a pass's own values, fewer GL calls, direct, antialias): src/. Update with: cp ../cobgl/src/*.js vendor/cobgl/src/
