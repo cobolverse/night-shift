@@ -43,7 +43,7 @@ let progress = true; const needed = new Set();
 while (progress && tries < 400) {
   progress = false;
   for (const [a, b] of spans()) {
-    const key = lines.slice(a, b + 1).join('\n') + '@' + a;
+    const key = lines.slice(a, b + 1).join('\n');
     if (needed.has(key)) continue;
     const next = lines.slice(0, a).concat(lines.slice(b + 1));
     if (!(await crashes(next.join('\n')))) { needed.add(key); continue; }
