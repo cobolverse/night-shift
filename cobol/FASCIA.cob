@@ -104,26 +104,18 @@
            MOVE 0.3 TO ROUGHNESS
            COMPUTE LETTER-X = (U - 0.07) / 0.026
            COMPUTE LETTER-Y = (V - TOP-OF + 0.135) / 0.035
-           IF LETTER-Y > 0 AND LETTER-Y < 1 AND LETTER-X > 0
-               EVALUATE KIND
-                   WHEN 3
-                       IF LETTER-X < 7
-                           CALL "DRAW-TEXT" USING DISK-NAME LETTER INK
-                       END-IF
-                   WHEN 4
-                       IF LETTER-X < 12
-                           CALL "DRAW-TEXT" USING PRINTER-NAME
-                                LETTER INK
-                       END-IF
-                   WHEN OTHER
-                       IF LETTER-X < 11
-                           CALL "DRAW-TEXT" USING READER-NAME
-                                LETTER INK
-                       END-IF
-               END-EVALUATE
-               IF INK = 1
-                   MOVE 0.7 TO ALBEDO-R ALBEDO-G ALBEDO-B
-               END-IF
+      *    DRAW-TEXT says where each name ends; see SHELL for why
+      *    there is no IF of our own round it.
+           EVALUATE KIND
+               WHEN 3
+                   CALL "DRAW-TEXT" USING DISK-NAME LETTER INK
+               WHEN 4
+                   CALL "DRAW-TEXT" USING PRINTER-NAME LETTER INK
+               WHEN OTHER
+                   CALL "DRAW-TEXT" USING READER-NAME LETTER INK
+           END-EVALUATE
+           IF INK = 1
+               MOVE 0.7 TO ALBEDO-R ALBEDO-G ALBEDO-B
            END-IF
            IF V > TOP-OF - 0.09 AND V < TOP-OF - 0.06
               AND U > 0.5 AND U < 0.72

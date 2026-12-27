@@ -147,15 +147,15 @@
        DRESS-THE-NORTH-WALL.
            COMPUTE LETTER-X = (U - HALL-W / 2) / 0.13 + 22
            COMPUTE LETTER-Y = (V - 2.32) / 0.17
-           IF LETTER-X > 0 AND LETTER-X < 44 AND LETTER-Y > 0
-              AND LETTER-Y < 1
-               CALL "DRAW-TEXT" USING BANK-NAME LETTER INK
-               IF INK = 1
-                   MOVE 0.03 TO ALBEDO-R
-                   MOVE 0.06 TO ALBEDO-G
-                   MOVE 0.16 TO ALBEDO-B
-                   MOVE 0.4 TO ROUGHNESS
-               END-IF
+      *    DRAW-TEXT says where its letters end. An IF here that asked
+      *    the same would be no faster, and Windows' shader compiler,
+      *    seeing a test inside a test, crashes on it.
+           CALL "DRAW-TEXT" USING BANK-NAME LETTER INK
+           IF INK = 1
+               MOVE 0.03 TO ALBEDO-R
+               MOVE 0.06 TO ALBEDO-G
+               MOVE 0.16 TO ALBEDO-B
+               MOVE 0.4 TO ROUGHNESS
            END-IF
            COMPUTE DX = U - HALL-W * 0.5
            COMPUTE DY = V - 1.85
@@ -308,14 +308,11 @@
                MOVE 0.1 TO ALBEDO-R ALBEDO-G ALBEDO-B
                COMPUTE LETTER-X = (DX + 0.17) / 0.085
                COMPUTE LETTER-Y = (V - 2.34) / 0.14
-               IF LETTER-X > 0 AND LETTER-X < 4 AND LETTER-Y > 0
-                  AND LETTER-Y < 1
-                   CALL "DRAW-TEXT" USING EXIT-WORD LETTER INK
-                   IF INK = 1
-                       MOVE 0.6 TO GLOW-R
-                       MOVE 6 TO GLOW-G
-                       MOVE 1.5 TO GLOW-B
-                   END-IF
+               CALL "DRAW-TEXT" USING EXIT-WORD LETTER INK
+               IF INK = 1
+                   MOVE 0.6 TO GLOW-R
+                   MOVE 6 TO GLOW-G
+                   MOVE 1.5 TO GLOW-B
                END-IF
            END-IF.
 

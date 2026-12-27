@@ -186,4 +186,9 @@ function flat(sources, job) {
   window.nightShift = { flat: true, job };
 }
 
-start().catch(e => { console.error(e); say(`${e.file ? `${e.file}:${e.line}: ` : ''}${e.message}`, true); window.nightShiftError = e.message; });
+start().catch(e => {
+  console.error(e);
+  // A program the GPU refused has no line to point at: say which file, and the GPU's own reason.
+  const text = e.message.replace(/^(\S+\.(?:cob|cpy)):0: /, '$1: ');
+  say(text, true); window.nightShiftError = text;
+});

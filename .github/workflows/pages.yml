@@ -18,6 +18,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Most people on Windows see the page through ANGLE's Direct3D 11 backend, whose
+  # shader compiler refuses things SwiftShader takes. The runner has no graphics
+  # card, so Chrome draws with WARP, Windows' own software Direct3D 11.
+  direct3d:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the site
+        shell: bash
+        run: sh site/build.sh _site
+      - name: Check it in Chrome on Direct3D 11
+        shell: bash
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core@1
+          LOG_SHOTS=1 node site/d3d.mjs _site
+
   build:
     runs-on: ubuntu-24.04
     steps:
@@ -57,7 +76,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.repository.private
-    needs: build
+    needs: [build, direct3d]
     runs-on: ubuntu-latest
     permissions:
       pages: write
