@@ -11,4 +11,4 @@ jobs:
       - shell: bash
         run: |
           npm install --no-save --no-audit --no-fund playwright-core@1
-          DEBUG=pw:browser node site/probe.mjs 2>&1 | grep -i -E "angle|shader|hlsl|error|err:|translat|FASCIA|D3D|compile" | grep -v -i "dbus\|fontconfig" | head -300
+          node site/probe.mjs
