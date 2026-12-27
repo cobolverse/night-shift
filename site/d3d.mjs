@@ -44,6 +44,7 @@ for (const [name, path] of [['the room', 'index.html'], ['the room, no glow', 'i
     if (!(mean > 0.03)) problems.push(`the picture is black (mean ${mean})`);
     const said = await page.evaluate(() => document.getElementById('meter')?.textContent);
     console.log(`  ${said}`);
+    if (process.env.LOG_SHOTS) console.log(`SHOT d3d-${name.replace(/\W+/g, '-')} ${(await page.screenshot({ type: 'jpeg', quality: 70 })).toString('base64')}`);
   }
   if (bad) problems.push(bad);
   if (problems.length) { failed++; console.log(`not ok ${name}`); for (const p of problems) console.log(`  ${p}`); }

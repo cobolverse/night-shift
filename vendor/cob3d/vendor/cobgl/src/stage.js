@@ -88,14 +88,18 @@ export function createStage(canvas, { books = {}, programs = {}, pixelRatio = Ma
   // Why the GPU would not take a program: every log the driver kept, which stage it
   // was, and the GPU, since what one driver refuses another takes.
   function refusal(p, v, f) {
+    // With nothing in any log and the GPU's name gone, the browser's GPU process quit
+    // while building the program: a bug in the browser or its driver, not in the COBOL.
+    const x = gl.getExtension('WEBGL_debug_renderer_info'), gpu = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    if (!gpu && !gl.getShaderInfoLog(v) && !gl.getShaderInfoLog(f) && !gl.getProgramInfoLog(p))
+      return "The browser's GPU process stopped while it was building this program, so the GPU gave no reason. That is a bug in the browser or the graphics driver; a simpler program may get past it.";
     const said = [];
     if (!gl.getShaderParameter(v, gl.COMPILE_STATUS)) said.push(`The vertex program did not compile: ${(gl.getShaderInfoLog(v) || 'no reason given').trim()}`);
     if (!gl.getShaderParameter(f, gl.COMPILE_STATUS)) said.push(`The pixel program did not compile: ${(gl.getShaderInfoLog(f) || 'no reason given').trim()}`);
     const linked = (gl.getProgramInfoLog(p) || '').trim();
     if (!said.length) said.push(`The GPU would not link the program: ${linked || 'no reason given'}`);
     else if (linked) said.push(linked);
-    const x = gl.getExtension('WEBGL_debug_renderer_info');
-    said.push(`(GPU: ${x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)})`);
+    said.push(`(GPU: ${gpu})`);
     return said.join(' ');
   }
   // The same code is the same program, so turning a dial in the source costs nothing here.

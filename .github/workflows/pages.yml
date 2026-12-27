@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           npm install --no-save --no-audit --no-fund playwright-core@1
-          node site/d3d.mjs _site
+          LOG_SHOTS=1 node site/d3d.mjs _site
 
   build:
     runs-on: ubuntu-24.04
