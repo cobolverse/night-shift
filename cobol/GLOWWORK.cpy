@@ -12,6 +12,11 @@
        01 STEP-I                   PIC S9(9) COMP-5.
        01 STEP-J                   PIC S9(9) COMP-5.
        01 ALONG-T                  COMP-1.
+       01 NEAREST-T                COMP-1.
+       01 PART-I                   COMP-1.
+       01 PART-J                   COMP-1.
+       01 TUBE-WEIGHT              COMP-1.
+       01 ALONG-WEIGHT             COMP-1.
        01 REFLECT.
           05 RF-X                  COMP-1.
           05 RF-Y                  COMP-1.
