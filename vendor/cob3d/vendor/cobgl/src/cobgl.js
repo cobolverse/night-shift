@@ -1570,6 +1570,26 @@ const words = buf => Array.from(new Int32Array(buf.buffer, buf.byteOffset, buf.b
 class Glsl extends Words {
   intDecl = 'int'; boolDecl = 'bool'; voidDecl = 'void';
   dialect(t) { return t; }
+  // ANGLE's Direct3D back end, which Chrome and Edge use on Windows, can crash
+  // turning a chain of && or || in an IF, around a PERFORM or CALL, into HLSL.
+  // A COBOL condition has no side effects, so every part of it can always be
+  // worked out, and all() or any() of a bvec says the same with no short circuit.
+  cond(c) {
+    if (c.k === 'and' || c.k === 'or') {
+      const parts = [], flat = x => x.k === c.k ? (flat(x.a), flat(x.b)) : parts.push(this.cond(x));
+      flat(c);
+      return this.allOf(parts, c.k === 'and' ? 'all' : 'any');
+    }
+    if (c.k === 'cond88' && c.c.ranges.length > 1) return this.allOf(c.c.ranges.map(([lo, hi]) => this.cond(hi
+      ? { k: 'and', a: { k: 'rel', op: '>=', a: c.ref, b: lo }, b: { k: 'rel', op: '<=', a: c.ref, b: hi } }
+      : { k: 'rel', op: '==', a: c.ref, b: lo })), 'any');
+    return super.cond(c);
+  }
+  allOf(parts, fn) {
+    while (parts.length > 4) parts = Array.from({ length: Math.ceil(parts.length / 4) }, (_, i) => parts.slice(i * 4, i * 4 + 4))
+      .map(g => g.length === 1 ? g[0] : `${fn}(bvec${g.length}(${g.join(', ')}))`);
+    return parts.length === 1 ? parts[0] : `${fn}(bvec${parts.length}(${parts.join(', ')}))`;
+  }
   toFloat(s) { return `float(${s})`; }
   toInt(s) { return `int(${s})`; }
   round(s) { return `int(floor(${s} + 0.5))`; }
