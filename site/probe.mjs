@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright-core');
 const { vertex, pixel } = JSON.parse(await readFile(new URL('./probe.json', import.meta.url), 'utf8'));
 for (const [name, code] of Object.entries(pixel)) {
-  const browser = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--use-angle=d3d11-warp', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--use-angle=d3d11-warp', '--ignore-gpu-blocklist', '--enable-logging=stderr', '--v=1', '--disable-gpu-shader-disk-cache'] });
   const page = await browser.newPage();
   const r = await page.evaluate(([vs, fs]) => {
     const gl = document.createElement('canvas').getContext('webgl2');
