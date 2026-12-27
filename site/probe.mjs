@@ -39,16 +39,14 @@ function spans() {
   }
   return out.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
 }
-for (let round = 0; round < 3; round++) {
-  let changed = false;
+let progress = true;
+while (progress && tries < 400) {
+  progress = false;
   for (const [a, b] of spans()) {
-    if (a >= lines.length || b >= lines.length) continue;
     const next = lines.slice(0, a).concat(lines.slice(b + 1));
-    if (await crashes(next.join('\n'))) { lines = next; changed = true; }
+    if (await crashes(next.join('\n'))) { lines = next; progress = true; console.log(`  ${lines.length} lines, ${tries} tries`); break; }
     if (tries > 400) break;
   }
-  console.log(`round ${round}: ${lines.length} lines, ${tries} tries`);
-  if (!changed || tries > 400) break;
 }
 if (browser) await browser.close();
 console.log('----- smallest');
