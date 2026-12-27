@@ -39,7 +39,13 @@ export function walk(engine, list, { seconds = 16, move = 6 } = {}) {
     const stay = Math.max(0, (t - started - move) / seconds);
     const target = place(s, Math.min(1, stay)), source = place(prev, 1);
     look = source.map((v, i) => v + (target[i] - v) * k);
-    engine.camera({ lookAt: look, yaw: s.yaw + offset.yaw + Math.sin(t * 0.13) * 5, pitch: s.pitch + offset.pitch + Math.sin(t * 0.21) * 0.8, distance: s.distance, now: jump });
+    // Between places the camera turns as it goes, the short way round, and rises over the machines
+    // looking down, so that it never passes through a cabinet.
+    const turn = ((s.yaw - prev.yaw) % 360 + 540) % 360 - 180, over = Math.sin(Math.PI * k) * (from === to ? 0 : 1);
+    const yaw = prev.yaw + turn * k, pitch = prev.pitch + (s.pitch - prev.pitch) * k + over * 10;
+    const distance = prev.distance + (s.distance - prev.distance) * k + over * 0.5;
+    look[1] += over * 0.9;
+    engine.camera({ lookAt: look, yaw: yaw + offset.yaw + Math.sin(t * 0.13) * 5, pitch: pitch + offset.pitch + Math.sin(t * 0.21) * 0.8, distance, now: jump });
     if (t - held > 8 && t - started > move + seconds) go(to + 1, t);
   }
   /** The person is looking round: drag offsets, and the walk waits. */
