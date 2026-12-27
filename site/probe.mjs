@@ -1,10 +1,12 @@
-// Temporary: compile each pixel program in probe.json on its own, on Direct3D 11, three times.
+// Temporary: reduce a crashing pixel program further: blocks, lines and declarations.
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright-core');
 const { vertex, pixel } = JSON.parse(await readFile(new URL('./probe.json', import.meta.url), 'utf8'));
-for (const [name, code] of Object.entries(pixel)) for (let n = 0; n < 2; n++) {
-  const browser = await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--use-angle=d3d11-warp', '--ignore-gpu-blocklist'] });
+let tries = 0, browser = null;
+async function crashes(code) {
+  tries++;
+  browser ??= await chromium.launch({ channel: 'chrome', args: ['--use-gl=angle', '--use-angle=d3d11-warp', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage();
   const r = await page.evaluate(([vs, fs]) => {
     const gl = document.createElement('canvas').getContext('webgl2');
@@ -14,6 +16,41 @@ for (const [name, code] of Object.entries(pixel)) for (let n = 0; n < 2; n++) {
     const x = gl.getExtension('WEBGL_debug_shaders');
     return { linked: gl.getProgramParameter(p, gl.LINK_STATUS), flog: gl.getShaderInfoLog(f), hlsl: x ? x.getTranslatedShaderSource(f).length : -1 };
   }, [vertex, code]).catch(e => ({ error: e.message }));
-  console.log(name, JSON.stringify(r).slice(0, 600));
-  await browser.close();
+  const bad = !r.linked && !r.flog && r.hlsl === 0;
+  // A crash takes the GPU process down; Chrome stops giving WebGL after a few, so start again after each.
+  if (bad || r.error) { await browser.close(); browser = null; } else await page.close();
+  return bad;
 }
+let lines = pixel.SMALL.split('\n');
+console.log('start crashes:', await crashes(lines.join('\n')));
+// Spans that can go: a block from a line ending in "{" to its "}", with any "else" after; or one line.
+function spans() {
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^\s*(?:if|for|while|\} else)\b.*\{\s*$/.test(l) || /^\s*if \(/.test(l)) {
+      let d = 0, j = i;
+      for (; j < lines.length; j++) { d += (lines[j].match(/\{/g) || []).length - (lines[j].match(/\}/g) || []).length; if (d <= 0 && j > i) break; if (d === 0 && j === i) break; }
+      while (j + 1 < lines.length && /^\s*\} else/.test(lines[j]) === false && /^\s*else/.test(lines[j + 1])) j++;
+      out.push([i, j]);
+    }
+    if (/;\s*$/.test(l) && !/^\s*(?:void|int|float) \w+\(/.test(l)) out.push([i, i]);
+    if (/^(?:void|int|float) \w+\([^)]*\) \{.*\}\s*$/.test(l)) out.push([i, i]);
+  }
+  return out.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
+}
+for (let round = 0; round < 3; round++) {
+  let changed = false;
+  for (const [a, b] of spans()) {
+    if (a >= lines.length || b >= lines.length) continue;
+    const next = lines.slice(0, a).concat(lines.slice(b + 1));
+    if (await crashes(next.join('\n'))) { lines = next; changed = true; }
+    if (tries > 400) break;
+  }
+  console.log(`round ${round}: ${lines.length} lines, ${tries} tries`);
+  if (!changed || tries > 400) break;
+}
+if (browser) await browser.close();
+console.log('----- smallest');
+console.log(lines.filter(l => l.trim()).join('\n'));
+console.log('----- end');
