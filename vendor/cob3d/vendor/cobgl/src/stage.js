@@ -85,6 +85,19 @@ export function createStage(canvas, { books = {}, programs = {}, pixelRatio = Ma
     gl.shaderSource(s, code); gl.compileShader(s);
     return s;
   }
+  // Why the GPU would not take a program: every log the driver kept, which stage it
+  // was, and the GPU, since what one driver refuses another takes.
+  function refusal(p, v, f) {
+    const said = [];
+    if (!gl.getShaderParameter(v, gl.COMPILE_STATUS)) said.push(`The vertex program did not compile: ${(gl.getShaderInfoLog(v) || 'no reason given').trim()}`);
+    if (!gl.getShaderParameter(f, gl.COMPILE_STATUS)) said.push(`The pixel program did not compile: ${(gl.getShaderInfoLog(f) || 'no reason given').trim()}`);
+    const linked = (gl.getProgramInfoLog(p) || '').trim();
+    if (!said.length) said.push(`The GPU would not link the program: ${linked || 'no reason given'}`);
+    else if (linked) said.push(linked);
+    const x = gl.getExtension('WEBGL_debug_renderer_info');
+    said.push(`(GPU: ${x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)})`);
+    return said.join(' ');
+  }
   // The same code is the same program, so turning a dial in the source costs nothing here.
   function program(vertex, pixel) {
     const key = vertex.code + '\0' + pixel.code;
@@ -92,7 +105,7 @@ export function createStage(canvas, { books = {}, programs = {}, pixelRatio = Ma
     const p = gl.createProgram(), v = shader(gl.VERTEX_SHADER, vertex.code), f = shader(gl.FRAGMENT_SHADER, pixel.code);
     gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
     const ok = gl.getProgramParameter(p, gl.LINK_STATUS);
-    const log = ok || gl.isContextLost() ? '' : gl.getShaderInfoLog(v) || gl.getShaderInfoLog(f) || gl.getProgramInfoLog(p) || 'The GPU turned the program down.';
+    const log = ok || gl.isContextLost() ? '' : refusal(p, v, f);
     gl.deleteShader(v); gl.deleteShader(f);
     if (log) { gl.deleteProgram(p); throw new Error(log); }
     const at = new Map(), made = { p, at: id => { if (!at.has(id)) at.set(id, gl.getUniformLocation(p, id)); return at.get(id); } };
