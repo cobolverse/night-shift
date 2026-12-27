@@ -39,12 +39,15 @@ function spans() {
   }
   return out.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
 }
-let progress = true;
+let progress = true; const needed = new Set();
 while (progress && tries < 400) {
   progress = false;
   for (const [a, b] of spans()) {
+    const key = lines.slice(a, b + 1).join('\n') + '@' + a;
+    if (needed.has(key)) continue;
     const next = lines.slice(0, a).concat(lines.slice(b + 1));
-    if (await crashes(next.join('\n'))) { lines = next; progress = true; console.log(`  ${lines.length} lines, ${tries} tries`); break; }
+    if (!(await crashes(next.join('\n')))) { needed.add(key); continue; }
+    if (true) { lines = next; progress = true; console.log(`  ${lines.length} lines, ${tries} tries`); break; }
     if (tries > 400) break;
   }
 }
