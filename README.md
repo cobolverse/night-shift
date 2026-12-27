@@ -6,6 +6,8 @@ A machine room in 1974, at three in the morning, and all of it is COBOL.
 
 ![Rows of tape drives with their reels behind glass, the ceiling's tubes overhead, drawn by COBOL](docs/poster.jpg)
 
+Eight seconds of it: [the film](https://cobolverse.github.io/night-shift/docs/night-shift.mp4) ([as a GIF](https://cobolverse.github.io/night-shift/docs/night-shift.gif)), recorded in Chrome by the Pages workflow each time `main` changes.
+
 - **The room is laid out by COBOL.** [`ROOM.cpy`](cobol/ROOM.cpy) is the floor plan, one character to a square of floor:
   `T` a tape drive, `C` a frame of the processor, `P` a printer. [`BUILD.cob`](cobol/BUILD.cob) reads it and puts down
   every box the machines are made of. Change the plan in the page and the room is built again.
