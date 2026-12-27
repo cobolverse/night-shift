@@ -75,6 +75,7 @@ async function start() {
   // in the same task as the frame that drew it.
   window.nightShift.snapshot = (name = 'SCREEN') => {
     const t = last ?? 0;
+    if (still === null) tour.tick(t, 0);
     engine.stage.frame({ ...engine.values(t), ...roomValues(room), ...machines.values(), CLOCK: t });
     return engine.stage.read(name);
   };

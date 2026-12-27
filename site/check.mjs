@@ -76,8 +76,9 @@ await visit('the room, every place, on a desktop', { width: 1280, height: 800 },
   for (let i = 0; i < PLACES.length; i++) {
     if (i === 1) { await page.evaluate(() => document.querySelectorAll('#places button')[1].click()); await page.waitForTimeout(7000); }
     else { await page.evaluate(i => window.nightShift.go(i), i); await page.waitForTimeout(3000); }
-    await show(page, `desktop-${i}-${PLACES[i]}`);
+    // look() draws a frame of its own, so the screenshot after it is of this place, however slow the GPU.
     const l = await look(page);
+    await show(page, `desktop-${i}-${PLACES[i]}`);
     notes.push(`${PLACES[i]}: mean ${l.mean.toFixed(3)}, ${l.warm} lamp pixels, ${l.green} green, ${(l.black * 100).toFixed(0)}% black. ${l.meter}`);
     assert.ok(l.mean > 0.03 && l.mean < 0.75, `${PLACES[i]}: mean brightness ${l.mean}`);
   }

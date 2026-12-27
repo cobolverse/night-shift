@@ -25,7 +25,7 @@ export function stations(room) {
 
 /** Walk `engine`'s camera through `list`: `seconds` at each, `move` between. Returns { tick, go, hold }. */
 export function walk(engine, list, { seconds = 16, move = 6 } = {}) {
-  let now = 0, from = 0, to = 0, started = 0, held = -Infinity, look = [...list[0].at], offset = { yaw: 0, pitch: 0 }, snap = true;
+  let now = 0, from = 0, to = 0, started = null, held = -Infinity, look = [...list[0].at], offset = { yaw: 0, pitch: 0 }, snap = true;
   const L = engine.L, place = (s, t) => s.walk ? s.at.map((v, i) => v + (s.walk[i] - v) * t) : s.at;
   /** Walk to place i; `jump` goes there at once. */
   function go(i, at = now, jump = false) {
@@ -33,6 +33,8 @@ export function walk(engine, list, { seconds = 16, move = 6 } = {}) {
   }
   function tick(t, dt) {
     now = t;
+    // The tour starts at the first frame drawn, however long the page took to get there.
+    if (started === null) started = t - move;
     const s = list[to], prev = list[from], k = ease(Math.min(1, (t - started) / move)), jump = snap; snap = false;
     const stay = Math.max(0, (t - started - move) / seconds);
     const target = place(s, Math.min(1, stay)), source = place(prev, 1);
