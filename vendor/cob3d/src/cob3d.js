@@ -37,7 +37,7 @@ function weave(out, fields) {
 
 /** Everything but the GPU: SCENE on the CPU, and what each frame hands the GPU. A browser
  *  wraps it in createEngine; test/reference.mjs draws the same frames with no GPU at all. */
-export function createCore(sources, { ground = true, sky = true, aspect = () => 1 } = {}) {
+export function createCore(sources, { ground = true, sky = true, aspect = () => 1, indexed = true } = {}) {
   const { L, RUN } = sceneProgram(sources);
   let names = [], passes = [], model = null, last = null, bounds = null, tables = {};
   const out = { WORLD: new Float32Array(MAX_NODES * 16), 'NORMALS-TO': new Float32Array(MAX_NODES * 9), VIEW: new Float32Array(16),
@@ -132,11 +132,13 @@ export function createCore(sources, { ground = true, sky = true, aspect = () => 
     for (let v = 3; v < positions.length; v += 4) positions[v] = rank.get(positions[v]);
     const books = { MESH: meshBook(m.vertexCount, m.triangleCount) };
     tables = { TRIANGLES: m.triangles, POSITIONS: positions, 'NORMALS-IN': m.normals, TANGENTS: m.tangents, UVS: m.uvs };
-    m.materials.forEach((mat, i) => MAPS.forEach(map => { tables[mapName(map, i)] = mat.maps[map].data; }));
+    // One draw for each material, of its own triangles from the list of corners, with its own textures.
     passes = m.materials.map((mat, i) => ({
       name: `MATERIAL ${i + 1}`, vertex: sources.programs.MESH, pixel: sources.programs.LIT, vertexFile: 'MESH.cob', file: 'LIT.cob',
-      books: { ...books, RANGE: rangeBook(mat.firstTriangle), MATERIAL: materialBook(mat), MAPS: mapsBook(mat, i) },
-      count: mat.triangleCount * 3, depth: true, cull: mat.doubleSided ? 'none' : 'back',
+      books: { ...books, RANGE: rangeBook(mat.firstTriangle, indexed), MATERIAL: materialBook(mat), MAPS: mapsBook(mat) },
+      ...(indexed ? { indices: m.triangles, first: mat.firstTriangle * 3 } : {}), count: mat.triangleCount * 3,
+      values: Object.fromEntries(MAPS.map(map => [mapName(map), mat.maps[map].data])),
+      depth: true, cull: mat.doubleSided ? 'none' : 'back',
     }));
     if (lights) setLights(lights);
     bounds = measure(nodes);
@@ -176,16 +178,19 @@ export function createCore(sources, { ground = true, sky = true, aspect = () => 
 }
 
 /** The engine on a canvas: createCore, and cobgl's stage to draw it. */
-export async function createEngine(canvas, { sources, size = null, pixelRatio, ground = true, sky = true } = {}) {
+export async function createEngine(canvas, { sources, size = null, pixelRatio, ground = true, sky = true, direct = true, indexed = true, antialias = false } = {}) {
   sources ??= await loadSources();
-  const stage = createStage(canvas, { books: sources.books, size, ...(pixelRatio ? { pixelRatio } : {}) });
+  // `direct` draws straight on the canvas, with no picture in between to copy at the end. Then stage.read()
+  // has to come in the same task as the frame, before the browser shows it. `antialias` smooths the edges of
+  // what is drawn straight on the canvas (multisampling), at a cost.
+  const stage = createStage(canvas, { books: sources.books, size, direct, antialias, ...(pixelRatio ? { pixelRatio } : {}) });
   const aspect = () => { const [w, h] = stage.size; return w > 0 && h > 0 ? w / h : canvas.clientWidth / Math.max(1, canvas.clientHeight); };
-  const core = createCore(sources, { ground, sky, aspect });
+  const core = createCore(sources, { ground, sky, aspect, indexed });
   const start = performance.now();
   return {
     ...core, stage, gl: stage.gl, sources,
     get bounds() { return core.bounds; }, get model() { return core.model; }, get counts() { return core.counts; }, get dials() { return stage.dials; },
-    show(m, options) { const b = core.show(m, options); stage.hold(core.tables); return b; },
+    show(m, options) { const b = core.show(m, options); stage.hold(core.tables); for (const p of core.list()) if (p.values) stage.hold(p.values); return b; },
     /** Put every pass on the stage. A mistake in the COBOL throws, with its file and line. */
     build(extra = []) {
       const r = stage.edit(core.list(extra));

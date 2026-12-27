@@ -1,1 +1,1 @@
-cob3d, from cobolverse/cob3d main at b20144d (cobgl aef433c inside it): src/, cobol/ and vendor/cobgl/. Update with: cp -r ../cob3d/src ../cob3d/cobol vendor/cob3d/ && cp -r ../cob3d/vendor/cobgl vendor/cob3d/vendor/
+cob3d, from cobolverse/cob3d main at 208cb9f (cobgl c3819c5 inside it): src/, cobol/ and vendor/cobgl/. Update with: cp -r ../cob3d/src ../cob3d/cobol vendor/cob3d/ && cp -r ../cob3d/vendor/cobgl vendor/cob3d/vendor/

@@ -8,7 +8,7 @@ import { layOut, mesh, footprint, PARTS } from './room.js';
 // cob3d's own COBOL that Night Shift uses, and Night Shift's.
 export const ENGINE = { programs: ['SCENE', 'MESH'], books: ['SCENE', 'GPU', 'LIGHTS', 'SURFACE', 'SHADING'] };
 export const OWN = {
-  programs: ['BUILD', 'NIGHTLY', 'FLOOR', 'STEEL', 'TAPE', 'PANEL', 'PLATTER', 'FASCIA', 'PAPER', 'SCREEN', 'KEYS', 'SHELL', 'BRIGHT', 'BLUR', 'FINISH'],
+  programs: ['BUILD', 'NIGHTLY', 'FLOOR', 'STEEL', 'TAPE', 'PANEL', 'PLATTER', 'FASCIA', 'PAPER', 'SCREEN', 'KEYS', 'SHELL', 'DUST', 'MOTE', 'BRIGHT', 'BLUR', 'FINISH'],
   books: ['ROOM', 'AIR', 'HALL', 'GLOWWORK', 'ROOMLIGHT', 'MACHINES'],
 };
 // Which program paints which part. Two parts may share one.
@@ -39,8 +39,8 @@ export function lamps(room) {
     { kind: 'point', at: [cpu.x - 0.3, 1.98, cpu.z], tint: [1, 0.08, 0.04], power: 0, reach: 9 },
     // The moon, through the windows on the south wall.
     { kind: 'sun', at: [0.25, 0.55, 1], tint: [0.32, 0.42, 0.75], power: 0.05 },
-    // The sign over the door: EXIT, in green.
-    { kind: 'point', at: [room.width - 0.25, 2.45, room.depth * 0.5], tint: [0.1, 1, 0.35], power: 0.9, reach: 5 },
+    // The operator's lamp, a warm pool on the desk.
+    { kind: 'point', at: [desk.x + 0.5, 1.75, desk.z + s * 0.1], tint: [1, 0.72, 0.42], power: 1.1, reach: 4.5, flicker: 0.02 },
   ];
 }
 
@@ -60,12 +60,16 @@ export function setUp(engine, sources) {
  *  draws the room straight to the screen, for the reference renderer. */
 export function passes(sources, room, { post = true } = {}) {
   const m = room.model, MESH = meshBook(m.vertexCount, m.triangleCount);
+  // On the GPU, each part draws its own run of the list of corners (cob3d's FROM-LIST); the reference renderer
+  // draws three CALLs a triangle, which looks the same triangles up.
   const list = m.parts.map(p => ({
     name: p.name, vertex: sources.programs.MESH, vertexFile: 'MESH.cob', pixel: sources.programs[PAINTS[p.name]], file: `${PAINTS[p.name]}.cob`,
-    books: { MESH, RANGE: rangeBook(p.firstTriangle) }, count: p.triangleCount * 3, depth: true, cull: 'back', ...(post ? { to: 'ROOM' } : {}),
+    books: { MESH, RANGE: rangeBook(p.firstTriangle, post) }, count: p.triangleCount * 3, depth: true, cull: 'back',
+    ...(post ? { to: 'ROOM', indices: m.triangles, first: p.firstTriangle * 3 } : {}),
   }));
   if (!post) return list;
   return [...list,
+    { name: 'DUST', vertex: sources.programs.DUST, vertexFile: 'DUST.cob', pixel: sources.programs.MOTE, file: 'MOTE.cob', to: 'ROOM', mode: 'points', count: 3000, blend: 'add', depth: 'test' },
     { name: 'BRIGHT', pixel: sources.programs.BRIGHT, file: 'BRIGHT.cob', to: 'GLOW-A', scale: 0.25 },
     { name: 'ACROSS', pixel: sources.programs.BLUR, file: 'BLUR.cob', to: 'GLOW-B', scale: 0.25, books: { WAY: wayBook('GLOW-A', 1, 0) } },
     { name: 'DOWN', pixel: sources.programs.BLUR, file: 'BLUR.cob', to: 'GLOW-C', scale: 0.25, books: { WAY: wayBook('GLOW-B', 0, 1) } },

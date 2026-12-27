@@ -36,10 +36,18 @@
                                              - 0.5)
            COMPUTE NEAR-J = FUNCTION INTEGER(SPOT-Z / TUBE-PITCH-Z
                                              - 0.5)
+      *    How far the spot is from the first of the four, as parts
+      *    of a pitch. A fixture fades out as the spot leaves it, so
+      *    where one four gives way to the next there is no seam.
+           COMPUTE PART-I = SPOT-X / TUBE-PITCH-X - 0.5 - NEAR-I
+           COMPUTE PART-J = SPOT-Z / TUBE-PITCH-Z - 0.5 - NEAR-J
            PERFORM VARYING STEP-I FROM 0 BY 1 UNTIL STEP-I > 1
                PERFORM VARYING STEP-J FROM 0 BY 1 UNTIL STEP-J > 1
                    COMPUTE TUBE-I = NEAR-I + STEP-I
                    COMPUTE TUBE-J = NEAR-J + STEP-J
+                   COMPUTE TUBE-WEIGHT = FUNCTION MIN(1, 2 * FUNCTION
+                       ABS(1 - STEP-I - PART-I)) * FUNCTION MIN(1, 2
+                       * FUNCTION ABS(1 - STEP-J - PART-J))
                    PERFORM FIND-THE-TUBE
                    IF TUBE-ON > 0
                        PERFORM SHINE-ONE-TUBE
@@ -93,6 +101,14 @@
            COMPUTE ALONG-T = (R-DOT-A * R-DOT-S - A-DOT-S)
                            / (S-DOT-S - R-DOT-S * R-DOT-S + 0.0001)
            COMPUTE ALONG-T = FUNCTION MAX(0, FUNCTION MIN(1, ALONG-T))
+      *    Seen end on, the mirror's way runs along the tube and the
+      *    nearest point on it is anywhere: lean on the point nearest
+      *    the spot instead, so a wall shows no ring.
+           COMPUTE NEAREST-T = FUNCTION MAX(0, FUNCTION MIN(1,
+                               0 - A-DOT-S / S-DOT-S))
+           COMPUTE ALONG-WEIGHT = (1 - RF-X * RF-X) ** 2
+           COMPUTE ALONG-T = NEAREST-T
+                           + (ALONG-T - NEAREST-T) * ALONG-WEIGHT
            COMPUTE TL-X = EA-X + SP-X * ALONG-T
            COMPUTE TL-Y = EA-Y
            COMPUTE TL-Z = EA-Z
@@ -102,7 +118,7 @@
            COMPUTE TL-Y = TL-Y / DISTANCE-TO
            COMPUTE TL-Z = TL-Z / DISTANCE-TO
       *    A fixture shines down, not sideways.
-           COMPUTE FALLOFF = TUBE-POWER * TUBE-ON
+           COMPUTE FALLOFF = TUBE-POWER * TUBE-ON * TUBE-WEIGHT
                  * FUNCTION MAX(0, TL-Y) ** 0.5
                  / (DISTANCE-TO * DISTANCE-TO + 0.3)
            COMPUTE IN-R = TUBE-WARM-R * FALLOFF

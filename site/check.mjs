@@ -59,7 +59,7 @@ const loaded = page => page.waitForFunction(() => window.nightShift || window.ni
 
 /** How the picture looks: its mean, and how many pixels are lamps (bright and warm) and screen (green). */
 const look = page => page.evaluate(() => {
-  const px = window.nightShift.engine.stage.read(), n = px.length / 4;
+  const px = window.nightShift.snapshot(), n = px.length / 4;
   let sum = 0, warm = 0, green = 0, black = 0;
   for (let i = 0; i < n; i++) {
     const [r, g, b] = [px[i * 4], px[i * 4 + 1], px[i * 4 + 2]], l = (r + g + b) / 3; sum += l;
@@ -76,8 +76,9 @@ await visit('the room, every place, on a desktop', { width: 1280, height: 800 },
   for (let i = 0; i < PLACES.length; i++) {
     if (i === 1) { await page.evaluate(() => document.querySelectorAll('#places button')[1].click()); await page.waitForTimeout(7000); }
     else { await page.evaluate(i => window.nightShift.go(i), i); await page.waitForTimeout(3000); }
-    await show(page, `desktop-${i}-${PLACES[i]}`);
+    // look() draws a frame of its own, so the screenshot after it is of this place, however slow the GPU.
     const l = await look(page);
+    await show(page, `desktop-${i}-${PLACES[i]}`);
     notes.push(`${PLACES[i]}: mean ${l.mean.toFixed(3)}, ${l.warm} lamp pixels, ${l.green} green, ${(l.black * 100).toFixed(0)}% black. ${l.meter}`);
     assert.ok(l.mean > 0.03 && l.mean < 0.75, `${PLACES[i]}: mean brightness ${l.mean}`);
   }
@@ -98,6 +99,8 @@ await visit('the room on a phone', { width: 390, height: 844 }, 'index.html?at=1
 // ---- the COBOL, changed: the job, the floor plan, a material, and a mistake
 await visit('changing the COBOL changes the room', { width: 1440, height: 900 }, 'index.html?at=2', async page => {
   await loaded(page);
+  await page.click('#sound');
+  assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true');
   await page.click('#toggle');
   await page.click('.tab[data-tab="night"]');
   await page.waitForFunction(() => document.getElementById('printout').textContent.includes('NIGHT SHIFT SAVINGS AND LOAN'), null, { timeout: 60_000 });
@@ -191,14 +194,15 @@ await visit('frame time', { width: 1280, height: 720 }, 'index.html?manual&size=
 });
 
 // ---- FILM=1: a short film, frame by frame, at a fixed clock
-if (process.env.FILM) await visit('a film', { width: 960, height: 540 }, `index.html?manual&size=${process.env.FILM_SIZE || '960x540'}`, async page => {
+if (process.env.FILM) await visit('a film', { width: 1280, height: 720 }, `index.html?manual&size=${process.env.FILM_SIZE || '1280x720'}`, async page => {
   await loaded(page);
   await page.addStyleTag({ content: '.top,.bottom,.desk{display:none!important}' });
-  const frames = Number(process.env.FILM_FRAMES || 150), canvas = page.locator('#view');
+  const frames = Number(process.env.FILM_FRAMES || 240), canvas = page.locator('#view');
   await page.evaluate(() => { window.nightShift.go(0); for (let t = 0; t < 2; t += 1 / 30) window.nightShift.drawAt(t); });
   for (let f = 0; f < frames; f++) {
-    await page.evaluate(t => { if (Math.abs(t - 6) < 1e-6) window.nightShift.go(1); window.nightShift.drawAt(t); }, 2 + f / 30);
+    await page.evaluate(t => { if (Math.abs(t - 4.5) < 1e-6) window.nightShift.go(1, false); window.nightShift.drawAt(t); }, 2 + f / 30);
     await canvas.screenshot({ path: join(SHOTS, 'film', `${String(f).padStart(4, '0')}.png`) });
+    if (f % 50 === 25 && process.env.LOG_SHOTS) { const jpeg = await canvas.screenshot({ type: 'jpeg', quality: 70 }); console.log(`SHOT film-${f} ${jpeg.toString('base64')}`); }
   }
   notes.push(`Film: ${frames} frames.`);
 });

@@ -40,7 +40,10 @@ jobs:
           if command -v ffmpeg > /dev/null && ls shots/film/*.png > /dev/null 2>&1; then
             ffmpeg -loglevel error -y -framerate 30 -i shots/film/%04d.png -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart shots/night-shift.mp4
             ffmpeg -loglevel error -y -i shots/night-shift.mp4 -vf "fps=15,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=192[p];[b][p]paletteuse=dither=sierra2_4a" shots/night-shift.gif
+            ffmpeg -loglevel error -y -i shots/film/0060.png -q:v 3 shots/poster.jpg
             rm -rf shots/film
+            # The film goes up with the site, for sharing, and its frame is the page's preview picture.
+            cp shots/night-shift.mp4 shots/night-shift.gif shots/poster.jpg _site/docs/
           fi
       - name: Keep the screenshots and the film
         if: always()

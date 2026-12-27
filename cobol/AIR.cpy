@@ -15,7 +15,7 @@
       * some of them are on.
        01 TUBES-LIT                COMP-1 VALUE 0.45.
           88 TUBES-LIT-RANGE       VALUE 0 THRU 1.
-       01 TUBE-POWER               COMP-1 VALUE 8.
+       01 TUBE-POWER               COMP-1 VALUE 9.6.
           88 TUBE-POWER-RANGE      VALUE 0 THRU 20.
        01 TUBE-PITCH-X             COMP-1 VALUE 2.7.
        01 TUBE-PITCH-Z             COMP-1 VALUE 1.8.

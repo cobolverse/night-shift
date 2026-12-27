@@ -51,6 +51,7 @@
         <li><b>Ten materials</b>, each a COBOL <code>PROCEDURE DIVISION</code>, paint every pixel on your GPU: the reels and their tape, the lamps, the paper with its green bars, the screen, the floor, the city outside. Nothing is a texture.</li>
         <li><b>ROOMLIGHT</b> is the paragraphs every material <code>PERFORM</code>s: the ceiling's forty tubes, of which <code>FUNCTION INTEGER</code> picks the four nearest, and cob3d's microfacet lighting.</li>
         <li><b>NIGHTLY</b> is the batch job: a savings and loan's nightly posting run, money in <code>COMP-3</code> to the cent. The page hands it a card at a time; what it prints goes on the paper and what it tells the operator goes on the screen.</li>
+        <li><b>DUST</b> is a vertex program for three thousand motes in the air, each worked out from its number alone; they show where a tube lights them.</li>
         <li><b>BRIGHT</b>, <b>BLUR</b> and <b>FINISH</b> are the film: the glow round every lamp, the grain, the lens.</li>
       </ol>
       <p class="small">Drag to look round. The buttons below walk you to each part of the room.</p>
@@ -61,6 +62,7 @@
     <div class="meter" id="meter" aria-live="off"></div>
     <div class="links">
       <button id="toggle" type="button" aria-expanded="false" aria-controls="desk">Open the desk</button>
+      <button id="sound" type="button" class="quiet-button" aria-pressed="false">Sound on</button>
       <a href="https://github.com/cobolverse/night-shift">Source</a>
       <a href="https://github.com/cobolverse/cob3d">cob3d</a>
     </div>

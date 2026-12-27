@@ -7,6 +7,7 @@ import { createJob } from './job.js';
 import { createMachines } from './machines.js';
 import { stations, walk } from './camera.js';
 import { createEditor } from './editor.js';
+import { createSound } from './sound.js';
 
 const q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
@@ -38,13 +39,16 @@ async function start() {
   window.nightShift = { engine, get room() { return room; }, get job() { return job; }, get machines() { return machines; }, sources };
 
   // ---- each frame: the job reads a card now and then, the machines move, the camera walks, the GPU draws
+  let sound = null;
+  const readCard = () => { const r = job.next(); machines.card(r, job.cardBytes); if (sound?.on) { sound.read(); r.printed.forEach(l => sound.print(l)); } };
+  $('sound').addEventListener('click', async e => { sound ??= createSound(); const on = await sound.toggle(); e.currentTarget.setAttribute('aria-pressed', String(on)); e.currentTarget.textContent = on ? 'Sound off' : 'Sound on'; });
   const meter = createMeter(engine.gl), box = $('meter');
   let last = null, nextCard = 0, shown = 0, slow = 0, paused = false;
   const begin = performance.now();
   function frame(now) {
     const t = still ?? (now - begin) / 1000, dt = last === null ? 0 : Math.min(0.1, t - last);
     last = t;
-    if (!paused && still === null && t >= nextCard) { machines.card(job.next(), job.cardBytes); nextCard = t + CARD_EVERY * (0.7 + Math.random() * 0.6); feedPrintout(); }
+    if (!paused && still === null && t >= nextCard) { readCard(); nextCard = t + CARD_EVERY * (0.7 + Math.random() * 0.6); feedPrintout(); }
     machines.step(still === null ? dt : 0.016, t);
     if (still === null) tour.tick(t, dt); else tour.tick(Number(q.get('tour') ?? 0), 0);
     meter.begin();
@@ -67,6 +71,14 @@ async function start() {
   if (still !== null) { for (let i = 0; i < Math.round(still / CARD_EVERY); i++) machines.card(job.next(), job.cardBytes); for (let i = 0; i < 90; i++) machines.step(1 / 30, still); }
   if (q.get('at')) tour.go(Number(q.get('at')), true);
   window.nightShift.go = (i, jump = true) => { tour.go(i, jump); mark(); };
+  // A frame drawn now and read back at once: cob3d draws straight on the canvas, so a picture can only be read
+  // in the same task as the frame that drew it.
+  window.nightShift.snapshot = (name = 'SCREEN') => {
+    const t = last ?? 0;
+    if (still === null) tour.tick(t, 0);
+    engine.stage.frame({ ...engine.values(t), ...roomValues(room), ...machines.values(), CLOCK: t });
+    return engine.stage.read(name);
+  };
   feedPrintout();
   // ?manual: the page draws only when told, at the time it is told, for recording a film of it.
   if (q.has('manual')) {
@@ -117,7 +129,7 @@ async function start() {
       ['BUILD.cob', 'programs', 'BUILD', 'Lays the room out from the plan, a box at a time.'],
       ['PANEL.cob', 'programs', 'PANEL', 'The processor\'s lamps.'], ['TAPE.cob', 'programs', 'TAPE', 'The tape drives\' reels.'],
       ['PAPER.cob', 'programs', 'PAPER', 'The printer\'s paper.'], ['SCREEN.cob', 'programs', 'SCREEN', 'The console\'s green screen.'],
-      ['SHELL.cob', 'programs', 'SHELL', 'The walls, the ceiling, the city outside.'], ['FLOOR.cob', 'programs', 'FLOOR', 'The raised floor.'],
+      ['SHELL.cob', 'programs', 'SHELL', 'The walls, the ceiling, the city outside.'], ['FLOOR.cob', 'programs', 'FLOOR', 'The raised floor.'], ['DUST.cob', 'programs', 'DUST', 'The dust in the light: three thousand motes, each worked out from its number.'],
       ['STEEL.cob', 'programs', 'STEEL', 'Painted steel.'], ['AIR.cpy', 'books', 'AIR', 'The light: how many ceiling tubes are on, the exposure.'],
       ['ROOMLIGHT.cpy', 'books', 'ROOMLIGHT', 'The lighting paragraphs every material PERFORMs.'], ['FINISH.cob', 'programs', 'FINISH', 'The film: glow, grain, the lens.']],
     run(file, kind, name, text) {
